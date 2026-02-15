@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Course Enrollment Form</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    height: 42px;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #999;
+}
+
+textarea {
+    resize: none;
+    height: 80px;
+}
+
+.radio-group {
+    margin-top: 5px;
+}
+
+.radio-group input {
+    width: auto;
+    height: auto;
+    margin-right: 5px;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    height: 45px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+    margin-top: 15px;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid green;
+    border-radius: 5px;
+    background-color: #e6ffe6;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Online Course Enrollment Form</h2>
+
+<form id="enrollForm">
+
+<label>Student Name:</label>
+<input type="text" id="name_anushaghale" placeholder="Enter Student Name">
+<div class="error" id="nameError"></div>
+
+<label>Email:</label>
+<input type="text" id="email" placeholder="Enter Email Address">
+<div class="error" id="emailError"></div>
+
+<label>Course Name:</label>
+<select id="course">
+    <option value="">Select Course</option>
+    <option>Web Development</option>
+    <option>Graphic Design</option>
+    <option>Data Science</option>
+    <option>Digital Marketing</option>
+</select>
+<div class="error" id="courseError"></div>
+
+<label>Mode of Study:</label>
+<div class="radio-group">
+    <input type="radio" name="mode" value="Online"> Online
+    <input type="radio" name="mode" value="Offline"> Offline
+</div>
+<div class="error" id="modeError"></div>
+
+<label>Previous Experience:</label>
+<div class="radio-group">
+    <input type="radio" name="experience" value="Yes" onclick="toggleExperience()"> Yes
+    <input type="radio" name="experience" value="No" onclick="toggleExperience()"> No
+</div>
+<div class="error" id="experienceError"></div>
+
+<div id="experienceBox" class="hidden">
+    <label>Experience Details:</label>
+    <textarea id="experienceDetails" placeholder="Describe your experience..."></textarea>
+    <div class="error" id="detailsError"></div>
+</div>
+
+<button type="submit">Enroll</button>
+
+</form>
+
+<div id="successMessage"></div>
+</div>
+
+<script>
+
+const form = document.getElementById("enrollForm");
+
+function toggleExperience() {
+    const selected = document.querySelector('input[name="experience"]:checked');
+    const box = document.getElementById("experienceBox");
+
+    if (selected && selected.value === "Yes") {
+        box.classList.remove("hidden");
+    } else {
+        box.classList.add("hidden");
+    }
+}
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const name = document.getElementById("name_anushaghale").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const course = document.getElementById("course").value;
+    const mode = document.querySelector('input[name="mode"]:checked');
+    const experience = document.querySelector('input[name="experience"]:checked');
+    const details = document.getElementById("experienceDetails").value.trim();
+
+    const nameError = document.getElementById("nameError");
+    const emailError = document.getElementById("emailError");
+    const courseError = document.getElementById("courseError");
+    const modeError = document.getElementById("modeError");
+    const experienceError = document.getElementById("experienceError");
+    const detailsError = document.getElementById("detailsError");
+    const successMessage = document.getElementById("successMessage");
+
+    nameError.textContent = "";
+    emailError.textContent = "";
+    courseError.textContent = "";
+    modeError.textContent = "";
+    experienceError.textContent = "";
+    detailsError.textContent = "";
+    successMessage.textContent = "";
+    successMessage.className = "";
+
+    let isValid = true;
+
+    const namePattern = /^[A-Za-z\s]+$/;
+    if (name === "") {
+        nameError.textContent = "Student name is required.";
+        isValid = false;
+    } else if (!namePattern.test(name)) {
+        nameError.textContent = "Name must contain letters only.";
+        isValid = false;
+    }
+
+    const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+    if (email === "") {
+        emailError.textContent = "Email is required.";
+        isValid = false;
+    } else if (!emailPattern.test(email)) {
+        emailError.textContent = "Enter a valid email address.";
+        isValid = false;
+    }
+
+    if (course === "") {
+        courseError.textContent = "Please select a course.";
+        isValid = false;
+    }
+
+    if (!mode) {
+        modeError.textContent = "Select mode of study.";
+        isValid = false;
+    }
+
+    if (!experience) {
+        experienceError.textContent = "Select previous experience option.";
+        isValid = false;
+    } else if (experience.value === "Yes" && details === "") {
+        detailsError.textContent = "Please provide experience details.";
+        isValid = false;
+    }
+
+    if (!isValid) return;
+
+    successMessage.textContent = "Enrollment Successful!";
+    successMessage.className = "success";
+    form.reset();
+    document.getElementById("experienceBox").classList.add("hidden");
+});
+
+</script>
+
+</body>
+</html>

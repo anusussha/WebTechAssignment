@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SIM Card Registration Form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    height: 42px;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+input::placeholder {
+    color: #999;
+}
+
+.radio-group {
+    margin-top: 5px;
+}
+
+.radio-group input {
+    width: auto;
+    height: auto;
+    margin-right: 5px;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.checkbox-group input {
+    width: auto;
+    margin-right: 8px;
+}
+
+.checkbox-group label {
+    font-weight: normal;
+    margin: 0;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    height: 45px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.success {
+    margin-top: 15px;
+    color: green;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid green;
+    border-radius: 5px;
+    background-color: #e6ffe6;
+}
+
+@media (max-width: 500px) {
+    .container {
+        width: 90%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>SIM Card Registration Form</h2>
+
+<form id="simForm">
+
+<label>Full Name:</label>
+<input type="text" id="name_anushaghale" placeholder="Enter Full Name">
+<div class="error" id="nameError"></div>
+
+<label>Citizenship Number:</label>
+<input type="text" id="citizenship" placeholder="Enter Citizenship Number">
+<div class="error" id="citizenError"></div>
+
+<label>SIM Type:</label>
+<div class="radio-group">
+    <input type="radio" name="simType" value="Prepaid"> Prepaid
+    <input type="radio" name="simType" value="Postpaid"> Postpaid
+</div>
+<div class="error" id="simError"></div>
+
+<label>Date of Birth:</label>
+<input type="date" id="dob">
+<div class="error" id="dobError"></div>
+
+<label>Nationality:</label>
+<select id="nationality">
+    <option value="">Select Nationality</option>
+    <option value="Nepali">Nepali</option>
+    <option value="Indian">Indian</option>
+    <option value="Other">Other</option>
+</select>
+<div class="error" id="nationError"></div>
+
+<div class="checkbox-group">
+    <input type="checkbox" id="terms">
+    <label for="terms">I accept Terms & Conditions</label>
+</div>
+<div class="error" id="termsError"></div>
+
+<button type="submit">Register</button>
+
+</form>
+
+<div id="successMessage"></div>
+</div>
+
+<script>
+
+const form = document.getElementById("simForm");
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const name = document.getElementById("name_anushaghale").value.trim();
+    const citizenship = document.getElementById("citizenship").value.trim();
+    const simType = document.querySelector('input[name="simType"]:checked');
+    const dob = document.getElementById("dob").value;
+    const nationality = document.getElementById("nationality").value;
+    const terms = document.getElementById("terms").checked;
+
+    const nameError = document.getElementById("nameError");
+    const citizenError = document.getElementById("citizenError");
+    const simError = document.getElementById("simError");
+    const dobError = document.getElementById("dobError");
+    const nationError = document.getElementById("nationError");
+    const termsError = document.getElementById("termsError");
+    const successMessage = document.getElementById("successMessage");
+
+    nameError.textContent = "";
+    citizenError.textContent = "";
+    simError.textContent = "";
+    dobError.textContent = "";
+    nationError.textContent = "";
+    termsError.textContent = "";
+    successMessage.textContent = "";
+    successMessage.className = "";
+
+    let isValid = true;
+
+    const namePattern = /^[A-Za-z\s]+$/;
+    if (name === "") {
+        nameError.textContent = "Full name is required.";
+        isValid = false;
+    } else if (!namePattern.test(name)) {
+        nameError.textContent = "Name must contain letters only.";
+        isValid = false;
+    }
+
+    if (citizenship.length < 10) {
+        citizenError.textContent = "Citizenship number must be at least 10 characters.";
+        isValid = false;
+    }
+
+    if (!simType) {
+        simError.textContent = "Please select SIM type.";
+        isValid = false;
+    }
+
+    if (!dob) {
+        dobError.textContent = "Date of birth is required.";
+        isValid = false;
+    } else {
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        if (age < 18) {
+            dobError.textContent = "You must be at least 18 years old.";
+            isValid = false;
+        }
+    }
+
+    if (nationality === "") {
+        nationError.textContent = "Please select nationality.";
+        isValid = false;
+    }
+
+    if (!terms) {
+        termsError.textContent = "You must accept Terms & Conditions.";
+        isValid = false;
+    }
+
+    if (!isValid) return;
+
+    successMessage.textContent = "Registration Successful! Your SIM has been registered.";
+    successMessage.className = "success";
+
+    form.reset();
+});
+
+</script>
+
+</body>
+</html>

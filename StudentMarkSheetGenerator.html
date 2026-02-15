@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Mark Sheet Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    height: 42px;
+    padding: 8px 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+input::placeholder {
+    color: #999;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    height: 45px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    display: none;
+}
+
+.pass {
+    color: green;
+    font-weight: bold;
+}
+
+.fail {
+    color: red;
+    font-weight: bold;
+}
+
+@media (max-width: 500px) {
+    .container {
+        width: 90%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Student Mark Sheet Generator</h2>
+
+<form id="markForm">
+
+<label>Student Name:</label>
+<input type="text" id="name_anushaghale" placeholder="Enter Student Name">
+<div class="error" id="nameError"></div>
+
+<label>Roll Number:</label>
+<input type="number" id="roll" placeholder="Enter Roll Number">
+<div class="error" id="rollError"></div>
+
+<label>Marks in English (0-100):</label>
+<input type="number" id="english" placeholder="Enter English Marks" min="0" max="100">
+<div class="error" id="englishError"></div>
+
+<label>Marks in Math (0-100):</label>
+<input type="number" id="math" placeholder="Enter Math Marks" min="0" max="100">
+<div class="error" id="mathError"></div>
+
+<label>Marks in Science (0-100):</label>
+<input type="number" id="science" placeholder="Enter Science Marks" min="0" max="100">
+<div class="error" id="scienceError"></div>
+
+<button type="submit">Generate Mark Sheet</button>
+
+</form>
+
+<div class="result" id="result"></div>
+</div>
+
+<script>
+
+const form = document.getElementById("markForm");
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+    generateMarkSheet();
+});
+
+function generateMarkSheet() {
+
+    const name = document.getElementById("name_anushaghale").value.trim();
+    const roll = document.getElementById("roll").value.trim();
+    const english = document.getElementById("english").value.trim();
+    const math = document.getElementById("math").value.trim();
+    const science = document.getElementById("science").value.trim();
+
+    const nameError = document.getElementById("nameError");
+    const rollError = document.getElementById("rollError");
+    const englishError = document.getElementById("englishError");
+    const mathError = document.getElementById("mathError");
+    const scienceError = document.getElementById("scienceError");
+
+    nameError.textContent = "";
+    rollError.textContent = "";
+    englishError.textContent = "";
+    mathError.textContent = "";
+    scienceError.textContent = "";
+
+    let isValid = true;
+
+    const namePattern = /^[A-Za-z\s]+$/;
+
+    if (name === "") {
+        nameError.textContent = "Student name is required.";
+        isValid = false;
+    } else if (!namePattern.test(name)) {
+        nameError.textContent = "Name must contain letters only.";
+        isValid = false;
+    }
+
+    if (roll === "") {
+        rollError.textContent = "Roll number is required.";
+        isValid = false;
+    }
+
+    const eng = Number(english);
+    const mth = Number(math);
+    const sci = Number(science);
+
+    function validateMarks(value, errorElement) {
+        if (value === "") {
+            errorElement.textContent = "Marks are required.";
+            return false;
+        } else if (value < 0 || value > 100) {
+            errorElement.textContent = "Marks must be between 0 and 100.";
+            return false;
+        }
+        return true;
+    }
+
+    if (!validateMarks(english, englishError)) isValid = false;
+    if (!validateMarks(math, mathError)) isValid = false;
+    if (!validateMarks(science, scienceError)) isValid = false;
+
+    if (!isValid) return;
+
+    const total = eng + mth + sci;
+    const percentage = (total / 300) * 100;
+
+    let resultStatus = (eng >= 40 && mth >= 40 && sci >= 40) ? "Pass" : "Fail";
+
+    let grade = "";
+    if (percentage >= 90) grade = "A+";
+    else if (percentage >= 80) grade = "A";
+    else if (percentage >= 70) grade = "B+";
+    else if (percentage >= 60) grade = "B";
+    else if (percentage >= 50) grade = "C+";
+    else if (percentage >= 40) grade = "C";
+    else grade = "F";
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = `
+        <p><strong>Student Name:</strong> ${name}</p>
+        <p><strong>Roll Number:</strong> ${roll}</p>
+        <p><strong>Total Marks:</strong> ${total} / 300</p>
+        <p><strong>Percentage:</strong> ${percentage.toFixed(2)}%</p>
+        <p><strong>Result:</strong> <span class="${resultStatus === 'Pass' ? 'pass' : 'fail'}">${resultStatus}</span></p>
+        <p><strong>Grade:</strong> ${grade}</p>
+    `;
+}
+
+</script>
+
+</body>
+</html>

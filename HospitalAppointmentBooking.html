@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Appointment Booking Form</title>
+
+<style>
+body {
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    height: 42px;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+input::placeholder {
+    color: #999;
+}
+
+.phone-group {
+    display: flex;
+    gap: 5px;
+}
+
+.phone-group select {
+    width: 30%;
+}
+
+.phone-group input {
+    width: 70%;
+}
+
+button {
+    width: 100%;
+    height: 45px;
+    margin-top: 18px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 15px;
+    padding: 10px;
+    border: 1px solid green;
+    border-radius: 5px;
+    background-color: #e6ffe6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Hospital Appointment Booking</h2>
+
+<form id="appointmentForm">
+
+<label>Patient Name</label>
+<input type="text" id="name_anushaghale" placeholder="Enter Patient Name">
+<div class="error" id="nameError"></div>
+
+<label>Age</label>
+<input type="number" id="age" placeholder="Enter Age">
+<div class="error" id="ageError"></div>
+
+<label>Phone Number</label>
+<div class="phone-group">
+    <select id="phoneCode">
+        <option value="+97">+97</option>
+        <option value="+98">+98</option>
+    </select>
+    <input type="text" id="phone" placeholder="Enter 10 digit number">
+</div>
+<div class="error" id="phoneError"></div>
+
+<label>Department</label>
+<select id="department">
+    <option value="">Select Department</option>
+    <option>Cardiology</option>
+    <option>Neurology</option>
+    <option>Orthopedics</option>
+    <option>General Medicine</option>
+</select>
+<div class="error" id="deptError"></div>
+
+<label>Appointment Date</label>
+<input type="date" id="date">
+<div class="error" id="dateError"></div>
+
+<label>Time Slot</label>
+<select id="time">
+    <option value="">Select Time</option>
+    <option>9:00 AM</option>
+    <option>11:00 AM</option>
+    <option>2:00 PM</option>
+    <option>4:00 PM</option>
+</select>
+<div class="error" id="timeError"></div>
+
+<button type="submit">Book Appointment</button>
+
+</form>
+
+<div id="messageBox"></div>
+</div>
+
+<script>
+document.getElementById("appointmentForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const name = document.getElementById("name_anushaghale").value.trim();
+    const age = document.getElementById("age").value;
+    const phone = document.getElementById("phone").value.trim();
+    const department = document.getElementById("department").value;
+    const date = document.getElementById("date").value;
+    const time = document.getElementById("time").value;
+
+    const nameError = document.getElementById("nameError");
+    const ageError = document.getElementById("ageError");
+    const phoneError = document.getElementById("phoneError");
+    const deptError = document.getElementById("deptError");
+    const dateError = document.getElementById("dateError");
+    const timeError = document.getElementById("timeError");
+    const messageBox = document.getElementById("messageBox");
+
+    nameError.textContent = "";
+    ageError.textContent = "";
+    phoneError.textContent = "";
+    deptError.textContent = "";
+    dateError.textContent = "";
+    timeError.textContent = "";
+    messageBox.textContent = "";
+    messageBox.className = "";
+
+    let isValid = true;
+
+    const namePattern = /^[A-Za-z\s]+$/;
+    if(name === ""){
+        nameError.textContent = "Name is required.";
+        isValid = false;
+    } else if(!namePattern.test(name)){
+        nameError.textContent = "Name must contain letters only.";
+        isValid = false;
+    }
+
+    if(age === "" || age <= 0){
+        ageError.textContent = "Age must be greater than 0.";
+        isValid = false;
+    }
+
+    const phonePattern = /^\d{10}$/;
+    if(!phonePattern.test(phone)){
+        phoneError.textContent = "Phone must be exactly 10 digits.";
+        isValid = false;
+    }
+
+    if(department === ""){
+        deptError.textContent = "Please select a department.";
+        isValid = false;
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    if(date === ""){
+        dateError.textContent = "Please select a date.";
+        isValid = false;
+    } else if(date < today){
+        dateError.textContent = "Appointment date cannot be in the past.";
+        isValid = false;
+    }
+
+    if(time === ""){
+        timeError.textContent = "Please select a time slot.";
+        isValid = false;
+    }
+
+    if(isValid){
+        messageBox.textContent = `Appointment booked successfully for ${name} at ${time} on ${date}!`;
+        messageBox.className = "success";
+        document.getElementById("appointmentForm").reset();
+    }
+});
+</script>
+
+</body>
+</html>
